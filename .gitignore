@@ -1,0 +1,10 @@
+# Python (apps/api)
+apps/api/.venv/
+apps/api/__pycache__/
+apps/api/**/__pycache__/
+apps/api/*.db
+apps/api/*.db-journal
+apps/api/.env
+
+# misc
+.DS_Store
