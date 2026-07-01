@@ -1,8 +1,31 @@
+"use client";
+
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { seedDemoData } from "@/lib/api";
 
 export default function SettingsPage() {
+  const [seeding, setSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState<string | null>(null);
+
+  async function handleSeed() {
+    setSeeding(true);
+    setSeedMessage(null);
+    try {
+      await seedDemoData();
+      setSeedMessage("Demo data seeded — check Leads, Campaigns, Analytics, Copilot, and Experiments.");
+    } catch (err) {
+      setSeedMessage(err instanceof Error ? err.message : "Failed to seed demo data");
+    } finally {
+      setSeeding(false);
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 p-8">
       <div>
@@ -35,10 +58,27 @@ export default function SettingsPage() {
           <CardTitle>AI Provider</CardTitle>
           <CardDescription>
             Configure <code className="rounded bg-muted px-1 py-0.5">OPENAI_API_KEY</code> on the
-            API service to enable AI lead qualification. Without it, ClearTraction falls back to
-            heuristic scoring automatically.
+            API service to enable AI lead qualification, outreach drafting, and content
+            generation. Without it, ClearTraction falls back to deterministic heuristics and
+            templates automatically.
           </CardDescription>
         </CardHeader>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Demo data</CardTitle>
+          <CardDescription>
+            Populate sample leads, campaigns, content, 30 days of analytics events, referrals,
+            an experiment, and growth memory history so every page has something to show.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Button onClick={handleSeed} disabled={seeding}>
+            {seeding && <Loader2 className="animate-spin" />}
+            Seed demo data
+          </Button>
+          {seedMessage && <p className="text-sm text-muted-foreground">{seedMessage}</p>}
+        </CardContent>
       </Card>
     </div>
   );

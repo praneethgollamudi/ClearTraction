@@ -1,6 +1,4 @@
-import json
-import os
-
+from app.ai.client import call_openai_json
 from app.models import Lead
 
 GENERIC_EMAIL_DOMAINS = {
@@ -62,35 +60,26 @@ def _heuristic_qualify(lead: Lead) -> tuple[int, str]:
 
 
 def _openai_qualify(lead: Lead) -> tuple[int, str] | None:
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
+    prompt = (
+        "You are a B2B sales qualification assistant for an early-stage startup. "
+        "Score this lead from 0-100 on likelihood to become a qualified customer, "
+        "and give a one-sentence justification. Respond as JSON with keys "
+        "'score' (integer 0-100) and 'notes' (string).\n\n"
+        f"Name: {lead.name or 'unknown'}\n"
+        f"Email: {lead.email}\n"
+        f"Company: {lead.company or 'unknown'}\n"
+        f"Title: {lead.title or 'unknown'}\n"
+    )
+
+    data = call_openai_json(prompt)
+    if data is None:
         return None
 
     try:
-        from openai import OpenAI
-
-        client = OpenAI(api_key=api_key)
-        prompt = (
-            "You are a B2B sales qualification assistant for an early-stage startup. "
-            "Score this lead from 0-100 on likelihood to become a qualified customer, "
-            "and give a one-sentence justification. Respond as JSON with keys "
-            "'score' (integer 0-100) and 'notes' (string).\n\n"
-            f"Name: {lead.name or 'unknown'}\n"
-            f"Email: {lead.email}\n"
-            f"Company: {lead.company or 'unknown'}\n"
-            f"Title: {lead.title or 'unknown'}\n"
-        )
-
-        response = client.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-            input=prompt,
-        )
-        raw_text = response.output_text
-        data = json.loads(raw_text)
-        score = int(data["score"])
+        score = max(0, min(100, int(data["score"])))
         notes = str(data["notes"])
-        return max(0, min(100, score)), notes
-    except Exception as exc:  # noqa: BLE001 - fall back gracefully on any AI/network error
+        return score, notes
+    except (KeyError, ValueError, TypeError):
         return None
 
 

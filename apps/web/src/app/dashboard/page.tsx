@@ -1,11 +1,31 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { getInsights, type Insight } from "@/lib/api";
 import { NAV_ITEMS } from "@/lib/nav";
 
+const FEATURE_ITEMS = NAV_ITEMS.filter(
+  (item) => !["/dashboard", "/settings", "/team"].includes(item.href)
+);
+
 export default function DashboardPage() {
-  const upcoming = NAV_ITEMS.filter((item) => !item.live);
+  const [insights, setInsights] = useState<Insight[]>([]);
+
+  useEffect(() => {
+    getInsights()
+      .then((res) => setInsights(res.insights.slice(0, 3)))
+      .catch(() => setInsights([]));
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-8 p-8">
@@ -33,10 +53,31 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
+      {insights.length > 0 && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-medium">What to do next</h2>
+            <Link href="/copilot" className="text-sm text-muted-foreground underline">
+              View Growth Copilot
+            </Link>
+          </div>
+          <div className="space-y-3">
+            {insights.map((insight) => (
+              <Card key={insight.title}>
+                <CardHeader>
+                  <CardTitle className="text-base">{insight.title}</CardTitle>
+                  <CardDescription>{insight.detail}</CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div>
-        <h2 className="mb-3 text-lg font-medium">Coming up on the roadmap</h2>
+        <h2 className="mb-3 text-lg font-medium">Explore ClearTraction</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {upcoming.map((item) => (
+          {FEATURE_ITEMS.map((item) => (
             <Link key={item.href} href={item.href}>
               <Card className="h-full transition-colors hover:bg-accent/50">
                 <CardHeader>

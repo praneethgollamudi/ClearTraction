@@ -43,7 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/campaigns",
     icon: Megaphone,
     version: "V2",
-    live: false,
+    live: true,
     description: "AI-drafted outreach with human approval before sending.",
   },
   {
@@ -51,7 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/content",
     icon: Sparkles,
     version: "V3",
-    live: false,
+    live: true,
     description: "Generate posts, articles, and SEO pages. Review, then publish.",
   },
   {
@@ -59,7 +59,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/referrals",
     icon: Share2,
     version: "V6",
-    live: false,
+    live: true,
     description: "Referral links, reward rules, milestones, leaderboards.",
   },
   {
@@ -67,7 +67,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/analytics",
     icon: BarChart3,
     version: "V4",
-    live: false,
+    live: true,
     description: "Visitors, activation, CAC, referral and content performance.",
   },
   {
@@ -75,7 +75,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/experiments",
     icon: FlaskConical,
     version: "V7",
-    live: false,
+    live: true,
     description: "A/B test landing pages, copy, CTAs, pricing, and headlines.",
   },
   {
@@ -83,8 +83,8 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/copilot",
     icon: Bot,
     version: "V5",
-    live: false,
-    description: "Actionable recommendations instead of dashboards alone.",
+    live: true,
+    description: "Actionable recommendations, and V8 growth memory trends.",
   },
   {
     label: "Settings",

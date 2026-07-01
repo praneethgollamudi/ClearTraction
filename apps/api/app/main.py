@@ -6,8 +6,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
+from app import models  # noqa: E402,F401
 from app.database import Base, engine  # noqa: E402
-from app.routers import leads  # noqa: E402
+from app.routers import (  # noqa: E402
+    analytics,
+    campaigns,
+    content,
+    copilot,
+    demo,
+    experiments,
+    leads,
+    memory,
+    referrals,
+)
 
 Base.metadata.create_all(bind=engine)
 
@@ -23,6 +34,14 @@ app.add_middleware(
 )
 
 app.include_router(leads.router)
+app.include_router(campaigns.router)
+app.include_router(content.router)
+app.include_router(analytics.router)
+app.include_router(copilot.router)
+app.include_router(referrals.router)
+app.include_router(experiments.router)
+app.include_router(memory.router)
+app.include_router(demo.router)
 
 
 @app.get("/health")
